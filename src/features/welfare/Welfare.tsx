@@ -1,8 +1,8 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { HeartHandshake, Plus, Users } from "lucide-react";
-import { SAMPLE_WELFARE_CASES } from "@/lib/sampleData";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { SAMPLE_WELFARE_CASES } from "@/shared/lib/sampleData";
+import { formatCurrency, formatDate } from "@/shared/lib/utils";
 import { toast } from "sonner";
 
 export default function Welfare() {

@@ -1,5 +1,5 @@
 import type { VaultResult, VaultStatus } from "@/types";
-import { ipc } from "./ipc";
+import { ipc } from "@/shared/services/ipc";
 
 export interface VaultSecretInput {
   password?: string;

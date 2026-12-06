@@ -3,11 +3,11 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { Button } from "@/components/ui/button";
-import { APP_VERSION } from "@/lib/constants";
-import { authService } from "@/services/auth";
-import { normalizeAppError } from "@/services/ipc";
-import { vaultService } from "@/services/vault";
-import { useAppStore } from "@/stores/appStore";
+import { APP_VERSION } from "@/shared/lib/constants";
+import { authService } from "@/features/auth/services/auth";
+import { normalizeAppError } from "@/shared/services/ipc";
+import { vaultService } from "@/features/vault/services/vault";
+import { useAppStore } from "@/shared/state/appStore";
 
 export default function SplashScreen() {
   const navigate = useNavigate();

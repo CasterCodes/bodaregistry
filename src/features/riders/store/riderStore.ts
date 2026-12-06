@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { Rider } from "@/types";
-import { generateId } from "@/lib/utils";
+import { generateId } from "@/shared/lib/utils";
 
 interface RiderState {
   riders: Rider[];

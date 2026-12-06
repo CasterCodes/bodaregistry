@@ -1,6 +1,6 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
-import { useAppStore } from "@/stores/appStore";
+import { useAppStore } from "@/shared/state/appStore";
 import { DEFAULT_LANGUAGE } from "./language";
 import en from "./locales/en";
 import sw from "./locales/sw";

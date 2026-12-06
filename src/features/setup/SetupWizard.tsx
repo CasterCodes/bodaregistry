@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
-import { useAppStore } from "@/stores/appStore";
-import { authService } from "@/services/auth";
-import { settingsService } from "@/services/settings";
-import { normalizeAppError } from "@/services/ipc";
+import { useAppStore } from "@/shared/state/appStore";
+import { authService } from "@/features/auth/services/auth";
+import { settingsService } from "@/features/settings/services/settings";
+import { normalizeAppError } from "@/shared/services/ipc";
 import {
   Organization,
   AdminUser,
@@ -19,9 +19,9 @@ import {
   STRUCTURE_LEVELS,
   DEFAULT_RULES,
   KENYAN_COUNTIES,
-} from "@/lib/constants";
+} from "@/shared/lib/constants";
 import LanguageSwitcher from "@/_components/LanguageSwitcher";
-import { generateId } from "@/lib/utils";
+import { generateId } from "@/shared/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -51,7 +51,7 @@ import {
   CheckCircle2,
   Loader2,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/shared/lib/utils";
 
 const STEP_KEYS = [
   "setup.steps.welcome",

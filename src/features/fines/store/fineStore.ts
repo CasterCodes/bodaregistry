@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { Fine, Payment } from "@/types";
-import { generateId } from "@/lib/utils";
-import { useRiderStore } from "./riderStore";
+import { generateId } from "@/shared/lib/utils";
+import { useRiderStore } from "@/features/riders/store/riderStore";
 
 interface FineState {
   fines: Fine[];

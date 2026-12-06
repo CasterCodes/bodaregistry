@@ -1,10 +1,10 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { FileText, Download } from "lucide-react";
-import { REPORT_FORMATS } from "@/lib/constants";
-import { useFineStore } from "@/stores/fineStore";
-import { useRiderStore } from "@/stores/riderStore";
-import { formatCurrency } from "@/lib/utils";
+import { REPORT_FORMATS } from "@/shared/lib/constants";
+import { useFineStore } from "@/features/fines/store/fineStore";
+import { useRiderStore } from "@/features/riders/store/riderStore";
+import { formatCurrency } from "@/shared/lib/utils";
 import { toast } from "sonner";
 
 export default function Reports() {

@@ -1,8 +1,8 @@
-import { useAppStore } from "@/stores/appStore";
+import { useAppStore } from "@/shared/state/appStore";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { UserCog, Plus } from "lucide-react";
-import { OFFICIAL_ROLES } from "@/lib/constants";
+import { OFFICIAL_ROLES } from "@/shared/lib/constants";
 import { toast } from "sonner";
 
 export default function Officials() {

@@ -10,8 +10,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { cn } from "@/lib/utils";
-import { useAppStore } from "@/stores/appStore";
+import { cn } from "@/shared/lib/utils";
+import { useAppStore } from "@/shared/state/appStore";
 import LanguageSwitcher from "@/_components/LanguageSwitcher";
 import BackendStatus from "./BackendStatus";
 

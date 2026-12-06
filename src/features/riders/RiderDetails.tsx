@@ -1,6 +1,6 @@
 import { useParams, useNavigate } from "react-router";
-import { useRiderStore } from "@/stores/riderStore";
-import { useFineStore } from "@/stores/fineStore";
+import { useRiderStore } from "@/features/riders/store/riderStore";
+import { useFineStore } from "@/features/fines/store/fineStore";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -10,7 +10,7 @@ import {
   formatDate,
   getInitials,
   cn,
-} from "@/lib/utils";
+} from "@/shared/lib/utils";
 
 export default function RiderDetails() {
   const { id } = useParams<{ id: string }>();

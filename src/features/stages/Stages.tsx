@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { useAppStore } from "@/stores/appStore";
-import { useRiderStore } from "@/stores/riderStore";
+import { useAppStore } from "@/shared/state/appStore";
+import { useRiderStore } from "@/features/riders/store/riderStore";
 import { Stage } from "@/types";
-import { generateId } from "@/lib/utils";
-import { cn } from "@/lib/utils";
+import { generateId } from "@/shared/lib/utils";
+import { cn } from "@/shared/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

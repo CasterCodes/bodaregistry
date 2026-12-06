@@ -1,12 +1,12 @@
 import { FormEvent, useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
-import { useAppStore } from "@/stores/appStore";
-import { authService } from "@/services/auth";
-import { associationService } from "@/services/associations";
-import { settingsService } from "@/services/settings";
-import { normalizeAppError } from "@/services/ipc";
-import { stageService } from "@/services/stages";
+import { useAppStore } from "@/shared/state/appStore";
+import { authService } from "@/features/auth/services/auth";
+import { associationService } from "@/features/associations/services/associations";
+import { settingsService } from "@/features/settings/services/settings";
+import { normalizeAppError } from "@/shared/services/ipc";
+import { stageService } from "@/features/stages/services/stages";
 import { Stage } from "@/types";
 import { Bike, Loader2, LockKeyhole, ShieldCheck, User } from "lucide-react";
 import { Button } from "@/components/ui/button";

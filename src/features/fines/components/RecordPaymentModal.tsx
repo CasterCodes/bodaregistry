@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useFineStore } from "@/stores/fineStore";
+import { useFineStore } from "@/features/fines/store/fineStore";
 import {
   Dialog,
   DialogContent,
@@ -29,8 +29,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { PAYMENT_METHODS } from "@/lib/constants";
-import { formatCurrency } from "@/lib/utils";
+import { PAYMENT_METHODS } from "@/shared/lib/constants";
+import { formatCurrency } from "@/shared/lib/utils";
 import { Loader2 } from "lucide-react";
 import { Fine } from "@/types";
 

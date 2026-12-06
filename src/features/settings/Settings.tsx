@@ -15,9 +15,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { formatCurrencyKes } from "@/i18n/format";
-import { STRUCTURE_LEVELS } from "@/lib/constants";
-import { authService } from "@/services/auth";
-import { useAppStore } from "@/stores/appStore";
+import { STRUCTURE_LEVELS } from "@/shared/lib/constants";
+import { authService } from "@/features/auth/services/auth";
+import { useAppStore } from "@/shared/state/appStore";
 
 export default function Settings() {
   const navigate = useNavigate();

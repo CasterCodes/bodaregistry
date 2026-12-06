@@ -1,4 +1,4 @@
-import { ipc } from "./ipc";
+import { ipc } from "@/shared/services/ipc";
 import type { BackupPreferences, DisciplineRule } from "@/types";
 
 export interface AssociationSettings {

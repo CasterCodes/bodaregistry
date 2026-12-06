@@ -1,7 +1,7 @@
 import { RouterProvider } from "react-router";
 import { router } from "./router";
 import { Providers } from "./providers";
-import { useDatabase } from "@/hooks/useDatabase";
+import { useDatabase } from "@/app/useDatabase";
 import "../App.css";
 
 function App() {

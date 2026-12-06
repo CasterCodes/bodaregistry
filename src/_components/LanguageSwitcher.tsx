@@ -1,8 +1,8 @@
 import { Languages } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { LANGUAGES, type Language } from "@/i18n/language";
-import { cn } from "@/lib/utils";
-import { useAppStore } from "@/stores/appStore";
+import { cn } from "@/shared/lib/utils";
+import { useAppStore } from "@/shared/state/appStore";
 
 interface LanguageSwitcherProps {
   className?: string;

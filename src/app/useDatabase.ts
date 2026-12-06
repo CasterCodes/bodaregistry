@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { useAppStore } from "@/stores/appStore";
-import { useRiderStore } from "@/stores/riderStore";
-import { useFineStore } from "@/stores/fineStore";
+import { useAppStore } from "@/shared/state/appStore";
+import { useRiderStore } from "@/features/riders/store/riderStore";
+import { useFineStore } from "@/features/fines/store/fineStore";
 import { Rider, Fine, Payment } from "@/types";
 
 type RiderTemplate = Omit<

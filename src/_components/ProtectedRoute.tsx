@@ -1,5 +1,5 @@
 import { Navigate, Outlet } from "react-router";
-import { useAppStore } from "@/stores/appStore";
+import { useAppStore } from "@/shared/state/appStore";
 
 export default function ProtectedRoute() {
   const setupComplete = useAppStore((s) => s.setupComplete);

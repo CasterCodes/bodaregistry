@@ -18,10 +18,10 @@ import {
 import { useTranslation } from "react-i18next";
 import { NavLink, useNavigate } from "react-router";
 import { Button } from "@/components/ui/button";
-import { APP_NAME } from "@/lib/constants";
-import { cn } from "@/lib/utils";
-import { authService } from "@/services/auth";
-import { useAppStore } from "@/stores/appStore";
+import { APP_NAME } from "@/shared/lib/constants";
+import { cn } from "@/shared/lib/utils";
+import { authService } from "@/features/auth/services/auth";
+import { useAppStore } from "@/shared/state/appStore";
 
 const navigation = [
   { nameKey: "nav.dashboard", href: "/dashboard", icon: LayoutDashboard },

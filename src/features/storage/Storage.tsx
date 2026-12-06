@@ -24,10 +24,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { errorKey, normalizeAppError } from "@/services/ipc";
-import { type StorageInfo, storageService } from "@/services/storage";
-import { systemService } from "@/services/system";
-import { useAppStore } from "@/stores/appStore";
+import { errorKey, normalizeAppError } from "@/shared/services/ipc";
+import { type StorageInfo, storageService } from "@/features/storage/services/storage";
+import { systemService } from "@/shared/services/system";
+import { useAppStore } from "@/shared/state/appStore";
 
 function formatBytes(bytes: number, locale: string): string {
   if (bytes <= 0) return "0 B";

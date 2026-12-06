@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, Loader2, XCircle } from "lucide-react";
-import { qk } from "@/lib/query-keys";
-import { systemService } from "@/services/system";
+import { qk } from "@/shared/query/keys";
+import { systemService } from "@/shared/services/system";
 
 /**
  * Phase 1: calls the Rust `ping` command so the React → Tauri IPC path is exercised on startup.

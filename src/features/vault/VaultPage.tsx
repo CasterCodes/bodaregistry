@@ -16,8 +16,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { normalizeAppError } from "@/services/ipc";
-import { vaultService } from "@/services/vault";
+import { normalizeAppError } from "@/shared/services/ipc";
+import { vaultService } from "@/features/vault/services/vault";
 import type { VaultStatus } from "@/types";
 
 type Screen =

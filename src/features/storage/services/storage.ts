@@ -1,4 +1,4 @@
-import { ipc } from "./ipc";
+import { ipc } from "@/shared/services/ipc";
 
 export interface StorageInfo {
   databasePath: string;
