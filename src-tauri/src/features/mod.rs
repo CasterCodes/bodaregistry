@@ -26,6 +26,7 @@ pub(crate) mod officials;
 pub(crate) mod organizational_units;
 pub(crate) mod reports;
 pub(crate) mod riders;
+pub(crate) mod roles;
 pub(crate) mod settings;
 pub(crate) mod stages;
 pub(crate) mod storage;

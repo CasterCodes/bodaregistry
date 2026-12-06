@@ -11,7 +11,9 @@ use serde::{Serialize, Serializer};
 
 use crate::application::workflows::setup::SetupError;
 use crate::features::auth::error::AuthError;
+use crate::features::roles::error::RoleError;
 use crate::features::storage::error::StorageError;
+use crate::features::users::error::UserError;
 use crate::features::vault::error::VaultError;
 
 /// A stable, user-safe domain error.
@@ -35,6 +37,12 @@ pub enum AppError {
 
     #[error(transparent)]
     Setup(#[from] SetupError),
+
+    #[error(transparent)]
+    Role(#[from] RoleError),
+
+    #[error(transparent)]
+    User(#[from] UserError),
 
     #[error(transparent)]
     Storage(#[from] StorageError),
@@ -62,6 +70,8 @@ impl AppError {
         match self {
             Self::Auth(error) => error.code(),
             Self::Setup(error) => error.code(),
+            Self::Role(error) => error.code(),
+            Self::User(error) => error.code(),
             Self::Storage(error) => error.code(),
             Self::Vault(error) => error.code(),
             Self::Database(_) => "DATABASE",
@@ -74,6 +84,8 @@ impl AppError {
         match self {
             Self::Auth(error) => error.public_message(),
             Self::Setup(error) => error.public_message(),
+            Self::Role(error) => error.public_message(),
+            Self::User(error) => error.public_message(),
             Self::Storage(error) => error.public_message(),
             Self::Vault(error) => error.public_message(),
             Self::Database(_) => "A database error occurred.".to_owned(),

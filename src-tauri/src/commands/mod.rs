@@ -20,6 +20,7 @@ pub mod officials;
 pub mod organizational_units;
 pub mod reports;
 pub mod riders;
+pub mod roles;
 pub mod settings;
 pub mod stages;
 pub mod storage;
@@ -35,8 +36,20 @@ pub fn register() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static
         auth::get_setup_status,
         auth::complete_setup,
         auth::login,
+        auth::change_password,
         auth::logout,
         auth::get_current_user,
+        roles::list_roles,
+        roles::list_permissions,
+        roles::create_role,
+        roles::update_role,
+        roles::delete_role,
+        users::list_users,
+        users::create_user,
+        users::update_user,
+        users::deactivate_user,
+        users::reset_user_password,
+        users::set_user_roles,
         vault::get_vault_status,
         vault::create_vault,
         vault::protect_existing_vault,

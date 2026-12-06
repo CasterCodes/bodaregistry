@@ -91,6 +91,65 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn builtin_roles_are_seeded_with_expected_permissions() {
+        let (_dir, pool) = test_pool().await;
+
+        let roles: Vec<(String, i64)> = sqlx::query_as(
+            "SELECT r.code, COUNT(rp.permission_id)
+             FROM role r
+             LEFT JOIN role_permission rp ON rp.role_id = r.id
+             WHERE r.is_builtin = 1
+             GROUP BY r.id
+             ORDER BY r.code",
+        )
+        .fetch_all(&pool)
+        .await
+        .expect("builtin roles");
+
+        let codes: Vec<&str> = roles.iter().map(|(code, _)| code.as_str()).collect();
+        for expected in [
+            "admin",
+            "chairperson",
+            "secretary",
+            "treasurer",
+            "stage-chairperson",
+            "discipline-officer",
+            "welfare-officer",
+            "auditor",
+        ] {
+            assert!(
+                codes.contains(&expected),
+                "missing built-in role {expected}"
+            );
+        }
+        assert!(roles.iter().all(|(_, count)| *count > 0));
+
+        let auditor_can_export: i64 = sqlx::query_scalar(
+            "SELECT COUNT(*)
+             FROM role r
+             JOIN role_permission rp ON rp.role_id = r.id
+             JOIN permission p ON p.id = rp.permission_id
+             WHERE r.code = 'auditor' AND p.code = 'report:export'",
+        )
+        .fetch_one(&pool)
+        .await
+        .expect("auditor export permission");
+        assert_eq!(auditor_can_export, 1);
+
+        let auditor_can_create_rider: i64 = sqlx::query_scalar(
+            "SELECT COUNT(*)
+             FROM role r
+             JOIN role_permission rp ON rp.role_id = r.id
+             JOIN permission p ON p.id = rp.permission_id
+             WHERE r.code = 'auditor' AND p.code = 'rider:create'",
+        )
+        .fetch_one(&pool)
+        .await
+        .expect("auditor rider permission");
+        assert_eq!(auditor_can_create_rider, 0);
+    }
+
+    #[tokio::test]
     async fn builtin_admin_role_has_every_permission() {
         let (_dir, pool) = test_pool().await;
 

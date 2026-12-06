@@ -10,6 +10,7 @@ pub struct UserRecord {
     pub password_hash: String,
     pub display_name: String,
     pub status: String,
+    pub must_change_password: i64,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -27,6 +28,15 @@ pub struct SessionAssociationDto {
     pub name: String,
 }
 
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SessionRoleDto {
+    pub code: String,
+    pub name: String,
+    pub stage_id: Option<String>,
+    pub stage_name: Option<String>,
+}
+
 /// The authenticated user and the association currently shown by the UI.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -34,6 +44,8 @@ pub struct SessionDto {
     pub user: SessionUserDto,
     pub association: SessionAssociationDto,
     pub permissions: Vec<String>,
+    pub roles: Vec<SessionRoleDto>,
+    pub must_change_password: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -48,4 +60,11 @@ pub struct SetupStatusDto {
 pub struct LoginRequest {
     pub username: String,
     pub password: String,
+}
+
+#[derive(Debug, Clone, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ChangePasswordRequest {
+    pub current_password: String,
+    pub new_password: String,
 }

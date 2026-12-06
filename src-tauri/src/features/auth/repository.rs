@@ -8,6 +8,7 @@ use uuid::Uuid;
 use crate::shared::time::now_rfc3339;
 
 use super::authorization::{AssociationAccess, Permission};
+use super::builtin_roles::BUILTIN_ROLES;
 use super::model::UserRecord;
 
 pub const ADMIN_ROLE_CODE: &str = "admin";
@@ -37,42 +38,89 @@ pub async fn sync_permissions(pool: &SqlitePool) -> Result<u64, sqlx::Error> {
     Ok(inserted)
 }
 
-/// Ensures the built-in administrator role exists and has every known permission.
+/// Ensures the built-in administrator and default official roles exist.
 ///
-/// The role is global; `user_role` scopes it to an association and optional stage.
+/// The roles are global; `user_role` scopes them to an association and optional stage.
 pub async fn sync_builtin_roles(pool: &SqlitePool) -> Result<(), sqlx::Error> {
     let mut tx = pool.begin().await?;
     ensure_admin_role(&mut *tx).await?;
+    for role in BUILTIN_ROLES {
+        sync_role(
+            &mut *tx,
+            role.code,
+            role.name,
+            role.description,
+            role.permissions,
+        )
+        .await?;
+    }
     tx.commit().await
 }
 
 pub async fn ensure_admin_role(conn: &mut SqliteConnection) -> Result<String, sqlx::Error> {
+    sync_role(
+        conn,
+        ADMIN_ROLE_CODE,
+        "Administrator",
+        "Full access to this association",
+        Permission::ALL,
+    )
+    .await
+}
+
+async fn sync_role(
+    conn: &mut SqliteConnection,
+    code: &str,
+    name: &str,
+    description: &str,
+    permissions: &[Permission],
+) -> Result<String, sqlx::Error> {
     let now = now_rfc3339();
     sqlx::query(
         "INSERT OR IGNORE INTO role (id, code, name, description, is_builtin, created_at, updated_at)
          VALUES (?, ?, ?, ?, 1, ?, ?)",
     )
     .bind(Uuid::new_v4().to_string())
-    .bind(ADMIN_ROLE_CODE)
-    .bind("Administrator")
-    .bind("Full access to this association")
+    .bind(code)
+    .bind(name)
+    .bind(description)
     .bind(&now)
     .bind(&now)
+    .execute(&mut *conn)
+    .await?;
+
+    sqlx::query(
+        "UPDATE role
+         SET name = ?, description = ?, is_builtin = 1, updated_at = ?
+         WHERE code = ?",
+    )
+    .bind(name)
+    .bind(description)
+    .bind(&now)
+    .bind(code)
     .execute(&mut *conn)
     .await?;
 
     let role_id: String = sqlx::query_scalar("SELECT id FROM role WHERE code = ?")
-        .bind(ADMIN_ROLE_CODE)
+        .bind(code)
         .fetch_one(&mut *conn)
         .await?;
 
-    sqlx::query(
-        "INSERT OR IGNORE INTO role_permission (role_id, permission_id)
-         SELECT ?, id FROM permission",
-    )
-    .bind(&role_id)
-    .execute(&mut *conn)
-    .await?;
+    sqlx::query("DELETE FROM role_permission WHERE role_id = ?")
+        .bind(&role_id)
+        .execute(&mut *conn)
+        .await?;
+
+    for permission in permissions {
+        sqlx::query(
+            "INSERT OR IGNORE INTO role_permission (role_id, permission_id)
+             SELECT ?, id FROM permission WHERE code = ?",
+        )
+        .bind(&role_id)
+        .bind(permission.as_str())
+        .execute(&mut *conn)
+        .await?;
+    }
 
     Ok(role_id)
 }
@@ -82,7 +130,7 @@ pub async fn find_by_username(
     username: &str,
 ) -> Result<Option<UserRecord>, sqlx::Error> {
     sqlx::query_as::<_, UserRecord>(
-        "SELECT id, username, password_hash, display_name, status
+        "SELECT id, username, password_hash, display_name, status, must_change_password
          FROM app_user WHERE username = ?",
     )
     .bind(username)
@@ -92,7 +140,7 @@ pub async fn find_by_username(
 
 pub async fn get_user(pool: &SqlitePool, user_id: &str) -> Result<Option<UserRecord>, sqlx::Error> {
     sqlx::query_as::<_, UserRecord>(
-        "SELECT id, username, password_hash, display_name, status
+        "SELECT id, username, password_hash, display_name, status, must_change_password
          FROM app_user WHERE id = ?",
     )
     .bind(user_id)
@@ -148,6 +196,42 @@ pub async fn assign_role(
     Ok(())
 }
 
+pub async fn update_password(
+    pool: &SqlitePool,
+    user_id: &str,
+    password_hash: &str,
+    must_change_password: bool,
+    now: &str,
+) -> Result<(), sqlx::Error> {
+    sqlx::query(
+        "UPDATE app_user
+         SET password_hash = ?, must_change_password = ?, updated_at = ?
+         WHERE id = ?",
+    )
+    .bind(password_hash)
+    .bind(if must_change_password { 1 } else { 0 })
+    .bind(now)
+    .bind(user_id)
+    .execute(pool)
+    .await?;
+    Ok(())
+}
+
+pub async fn set_must_change_password(
+    conn: &mut SqliteConnection,
+    user_id: &str,
+    must_change_password: bool,
+    now: &str,
+) -> Result<(), sqlx::Error> {
+    sqlx::query("UPDATE app_user SET must_change_password = ?, updated_at = ? WHERE id = ?")
+        .bind(if must_change_password { 1 } else { 0 })
+        .bind(now)
+        .bind(user_id)
+        .execute(&mut *conn)
+        .await?;
+    Ok(())
+}
+
 pub async fn update_last_login(
     pool: &SqlitePool,
     user_id: &str,
@@ -161,6 +245,25 @@ pub async fn update_last_login(
         .await?;
 
     Ok(())
+}
+
+pub async fn session_roles(
+    pool: &SqlitePool,
+    user_id: &str,
+    association_id: &str,
+) -> Result<Vec<(String, String, Option<String>, Option<String>)>, sqlx::Error> {
+    sqlx::query_as(
+        "SELECT r.code, r.name, ur.stage_id, s.name
+         FROM user_role ur
+         JOIN role r ON r.id = ur.role_id
+         LEFT JOIN stage s ON s.id = ur.stage_id
+         WHERE ur.user_id = ? AND ur.association_id = ?
+         ORDER BY r.name COLLATE NOCASE, s.name COLLATE NOCASE",
+    )
+    .bind(user_id)
+    .bind(association_id)
+    .fetch_all(pool)
+    .await
 }
 
 /// Loads the user's verified association/stage scopes and permissions.

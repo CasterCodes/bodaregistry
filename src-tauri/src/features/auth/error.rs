@@ -27,6 +27,12 @@ pub enum AuthError {
 
     #[error("A user with this username already exists.")]
     UsernameTaken,
+
+    #[error("You must set a new password before continuing.")]
+    PasswordChangeRequired,
+
+    #[error("Choose a password of at least 8 characters.")]
+    WeakPassword,
 }
 
 impl DomainError for AuthError {
@@ -40,6 +46,8 @@ impl DomainError for AuthError {
             Self::SetupComplete => "AUTH_SETUP_COMPLETE",
             Self::SetupRequired => "AUTH_SETUP_REQUIRED",
             Self::UsernameTaken => "AUTH_USERNAME_TAKEN",
+            Self::PasswordChangeRequired => "AUTH_PASSWORD_CHANGE_REQUIRED",
+            Self::WeakPassword => "AUTH_WEAK_PASSWORD",
         }
     }
 }

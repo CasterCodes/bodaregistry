@@ -17,7 +17,8 @@ use crate::shared::validation::normalize_name;
 use super::authorization::{AuthorizedActor, Permission};
 use super::error::AuthError;
 use super::model::{
-    LoginRequest, SessionAssociationDto, SessionDto, SessionUserDto, SetupStatusDto,
+    ChangePasswordRequest, LoginRequest, SessionAssociationDto, SessionDto, SessionRoleDto,
+    SessionUserDto, SetupStatusDto,
 };
 use super::password;
 
@@ -52,6 +53,12 @@ pub async fn authorize(
     permission: Permission,
 ) -> Result<AuthorizedActor, AppError> {
     let user_id = current_actor(session)?.user_id().to_string();
+    let user = super::repository::get_user(pool, &user_id)
+        .await?
+        .ok_or(AuthError::Unauthenticated)?;
+    if user.must_change_password != 0 {
+        return Err(AuthError::PasswordChangeRequired.into());
+    }
     let actor = load_actor(pool, &user_id).await?;
     let scope = actor.primary_scope()?;
     actor.require(scope.association_id(), permission)?;
@@ -147,6 +154,18 @@ pub async fn session_for_user(
         }
     }
 
+    let roles =
+        super::repository::session_roles(pool, &user.id, &primary.association_id().to_string())
+            .await?
+            .into_iter()
+            .map(|(code, name, stage_id, stage_name)| SessionRoleDto {
+                code,
+                name,
+                stage_id,
+                stage_name,
+            })
+            .collect();
+
     let dto = SessionDto {
         user: SessionUserDto {
             id: user.id,
@@ -158,9 +177,49 @@ pub async fn session_for_user(
             name: association.name,
         },
         permissions: permissions.into_iter().map(ToOwned::to_owned).collect(),
+        roles,
+        must_change_password: user.must_change_password != 0,
     };
 
     Ok((actor, dto))
+}
+
+pub async fn change_password(
+    pool: &SqlitePool,
+    session: &RwLock<Option<AuthorizedActor>>,
+    request: ChangePasswordRequest,
+) -> Result<SessionDto, AppError> {
+    let user_id = current_actor(session)?.user_id().to_string();
+    let user = super::repository::get_user(pool, &user_id)
+        .await?
+        .ok_or(AuthError::Unauthenticated)?;
+
+    if request.new_password.chars().count() < 8 {
+        return Err(AuthError::WeakPassword.into());
+    }
+
+    let current_password = request.current_password;
+    let stored_hash = user.password_hash.clone();
+    let valid =
+        tokio::task::spawn_blocking(move || password::verify(&current_password, &stored_hash))
+            .await
+            .map_err(|error| AppError::internal(format!("password verification task: {error}")))?
+            .map_err(|error| AppError::internal(format!("password verification: {error}")))?;
+
+    if !valid {
+        return Err(AuthError::InvalidCredentials.into());
+    }
+
+    let new_password = request.new_password;
+    let password_hash = tokio::task::spawn_blocking(move || password::hash(&new_password))
+        .await
+        .map_err(|error| AppError::internal(format!("password hash task: {error}")))?
+        .map_err(|error| AppError::internal(format!("password hashing: {error}")))?;
+
+    let now = now_rfc3339();
+    super::repository::update_password(pool, &user_id, &password_hash, false, &now).await?;
+    let (_, dto) = session_for_user(pool, &user_id).await?;
+    Ok(dto)
 }
 
 pub async fn load_actor(pool: &SqlitePool, user_id: &str) -> Result<AuthorizedActor, AppError> {

@@ -9,7 +9,9 @@ use tauri::State;
 use crate::application::workflows::setup::{self, CompleteSetupRequest};
 use crate::errors::AppError;
 use crate::features::associations::model::AssociationDto;
-use crate::features::auth::model::{LoginRequest, SessionDto, SetupStatusDto};
+use crate::features::auth::model::{
+    ChangePasswordRequest, LoginRequest, SessionDto, SetupStatusDto,
+};
 use crate::features::auth::service;
 use crate::features::stages::model::StageDto;
 use crate::state::AppState;
@@ -65,6 +67,15 @@ pub async fn login(
     *slot = Some(actor);
 
     Ok(session)
+}
+
+#[tauri::command]
+pub async fn change_password(
+    state: State<'_, AppState>,
+    request: ChangePasswordRequest,
+) -> Result<SessionDto, AppError> {
+    let pool = state.pool()?;
+    service::change_password(&pool, &state.session, request).await
 }
 
 #[tauri::command]

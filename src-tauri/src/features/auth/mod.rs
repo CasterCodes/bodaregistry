@@ -7,6 +7,7 @@
 #![allow(dead_code)] // skeleton: login/session land in Phase 3
 
 pub(crate) mod authorization;
+pub(crate) mod builtin_roles;
 pub(crate) mod error;
 pub(crate) mod model;
 pub(crate) mod password;

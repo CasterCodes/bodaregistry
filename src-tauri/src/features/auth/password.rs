@@ -7,12 +7,23 @@ use argon2::{
     password_hash::{self, phc::PasswordHash, PasswordHasher, PasswordVerifier},
     Argon2,
 };
+use rand::{rngs::OsRng, Rng};
 
 /// Hashes a plaintext password into an Argon2id PHC string.
 pub fn hash(password: &str) -> Result<String, password_hash::Error> {
     Ok(Argon2::default()
         .hash_password(password.as_bytes())?
         .to_string())
+}
+
+/// Generates a readable one-time password without ambiguous characters.
+pub fn generate_temporary_password() -> String {
+    const ALPHABET: &[u8] = b"ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+    const LENGTH: usize = 14;
+    let mut rng = OsRng;
+    (0..LENGTH)
+        .map(|_| ALPHABET[rng.gen_range(0..ALPHABET.len())] as char)
+        .collect()
 }
 
 /// Verifies a plaintext password against a stored PHC string.
@@ -44,5 +55,16 @@ mod tests {
     #[test]
     fn malformed_hash_is_an_error() {
         assert!(verify("password", "not-a-phc-hash").is_err());
+    }
+
+    #[test]
+    fn temporary_passwords_are_strong_and_readable() {
+        let password = generate_temporary_password();
+        assert_eq!(password.len(), 14);
+        assert!(password.chars().all(|value| value.is_ascii_alphanumeric()));
+        assert!(!password.contains('0'));
+        assert!(!password.contains('O'));
+        assert!(!password.contains('1'));
+        assert!(!password.contains('I'));
     }
 }
