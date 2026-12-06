@@ -19,6 +19,9 @@ Core domain screens are being built phase by phase. Setup, authentication, assoc
 - Safe data-folder switching with database and keystore copying.
 - English and Kiswahili interface with persistent language selection.
 - Association settings and stage management foundations.
+- User accounts with role assignment and built-in official roles.
+- Role and permission administration, including custom roles built from the fixed permission catalog.
+- Temporary passwords for new/reset accounts with a forced password-change screen on first sign-in.
 - Data & Storage diagnostics: database path, size, WAL/SHM files, SQLite version, migrations, and record counts.
 - Domain workspaces for riders, motorcycles, welfare, fines, officials, reports, connections, and users.
 
@@ -123,7 +126,7 @@ npm test
 npm run build
 ```
 
-The current suite contains 47 Rust tests and 5 frontend tests.
+The current suite contains 49 Rust tests and 5 frontend tests.
 
 ## Data and Security
 

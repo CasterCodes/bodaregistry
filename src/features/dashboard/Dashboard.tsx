@@ -5,6 +5,7 @@ import {
   HeartHandshake,
   MapPin,
   Receipt,
+  UserCog,
   UserPlus,
   Users,
   Zap,
@@ -12,10 +13,10 @@ import {
 import { useNavigate } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { SAMPLE_WELFARE_CASES } from "@/shared/lib/sampleData";
-import { useAppStore } from "@/shared/state/appStore";
 import { useFineStore } from "@/features/fines/store/fineStore";
 import { useRiderStore } from "@/features/riders/store/riderStore";
+import { SAMPLE_WELFARE_CASES } from "@/shared/lib/sampleData";
+import { useAppStore } from "@/shared/state/appStore";
 
 function greeting() {
   const hour = new Date().getHours();
@@ -26,7 +27,7 @@ function greeting() {
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const { organization, admin, stages, backupPrefs } = useAppStore();
+  const { organization, admin, stages, backupPrefs, session } = useAppStore();
   const { riders } = useRiderStore();
   const { getPendingFines } = useFineStore();
 
@@ -66,6 +67,8 @@ export default function Dashboard() {
     },
   ];
 
+  const canManageUsers = session?.permissions.includes("user:update") ?? false;
+
   const quickActions = [
     {
       label: "Register rider",
@@ -91,6 +94,16 @@ export default function Dashboard() {
       icon: FileText,
       to: "/reports",
     },
+    ...(canManageUsers
+      ? [
+          {
+            label: "Users & passwords",
+            description: "Roles and password resets",
+            icon: UserCog,
+            to: "/users",
+          },
+        ]
+      : []),
   ];
 
   return (
