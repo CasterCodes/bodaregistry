@@ -2,6 +2,7 @@ import { lazy } from "react";
 import { createBrowserRouter, Navigate } from "react-router";
 import AppLayout from "@/_components/layout/AppLayout";
 import ProtectedRoute from "@/_components/ProtectedRoute";
+import ChangePasswordPage from "@/features/auth/ChangePasswordPage";
 import LoginPage from "@/features/auth/LoginPage";
 // Setup & shell
 import SplashScreen from "@/features/auth/SplashScreen";
@@ -40,6 +41,10 @@ export const router = createBrowserRouter([
   {
     path: "/login",
     element: <LoginPage />,
+  },
+  {
+    path: "/change-password",
+    element: <ChangePasswordPage />,
   },
   {
     element: <ProtectedRoute />,

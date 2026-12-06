@@ -30,10 +30,19 @@ export interface SessionAssociation {
   name: string;
 }
 
+export interface SessionRole {
+  code: string;
+  name: string;
+  stageId: string | null;
+  stageName: string | null;
+}
+
 export interface Session {
   user: SessionUser;
   association: SessionAssociation;
   permissions: string[];
+  roles: SessionRole[];
+  mustChangePassword: boolean;
 }
 
 export interface SetupStatus {

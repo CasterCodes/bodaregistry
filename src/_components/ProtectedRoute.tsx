@@ -13,5 +13,9 @@ export default function ProtectedRoute() {
     return <Navigate to="/login" replace />;
   }
 
+  if (session.mustChangePassword) {
+    return <Navigate to="/change-password" replace />;
+  }
+
   return <Outlet />;
 }

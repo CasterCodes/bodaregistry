@@ -3,10 +3,11 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { Button } from "@/components/ui/button";
-import { APP_VERSION } from "@/shared/lib/constants";
 import { authService } from "@/features/auth/services/auth";
-import { normalizeAppError } from "@/shared/services/ipc";
+import { hydrateSession } from "@/features/auth/sessionBootstrap";
 import { vaultService } from "@/features/vault/services/vault";
+import { APP_VERSION } from "@/shared/lib/constants";
+import { normalizeAppError } from "@/shared/services/ipc";
 import { useAppStore } from "@/shared/state/appStore";
 
 export default function SplashScreen() {
@@ -52,7 +53,16 @@ export default function SplashScreen() {
         if (cancelled) return;
 
         setSession(session);
-        navigate(session ? "/dashboard" : "/login", { replace: true });
+        if (session) await hydrateSession(session);
+        if (cancelled) return;
+        navigate(
+          session
+            ? session.mustChangePassword
+              ? "/change-password"
+              : "/dashboard"
+            : "/login",
+          { replace: true },
+        );
       } catch (cause) {
         if (!cancelled) {
           const appError = normalizeAppError(cause);

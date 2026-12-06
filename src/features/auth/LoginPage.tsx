@@ -1,32 +1,17 @@
-import { FormEvent, useState } from "react";
-import { useNavigate } from "react-router";
-import { useTranslation } from "react-i18next";
-import { useAppStore } from "@/shared/state/appStore";
-import { authService } from "@/features/auth/services/auth";
-import { associationService } from "@/features/associations/services/associations";
-import { settingsService } from "@/features/settings/services/settings";
-import { normalizeAppError } from "@/shared/services/ipc";
-import { stageService } from "@/features/stages/services/stages";
-import { Stage } from "@/types";
 import { Bike, Loader2, LockKeyhole, ShieldCheck, User } from "lucide-react";
+import { type FormEvent, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { authService } from "@/features/auth/services/auth";
+import { hydrateSession } from "@/features/auth/sessionBootstrap";
+import { normalizeAppError } from "@/shared/services/ipc";
 
 export default function LoginPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const {
-    setSession,
-    setAdmin,
-    setOrgType,
-    setOrganization,
-    setStages,
-    setCurrentStage,
-    setRules,
-    setBackupPrefs,
-  } = useAppStore();
-
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -44,65 +29,15 @@ export default function LoginPage() {
     setSaving(true);
     try {
       const session = await authService.login(username.trim(), password);
-      setSession(session);
-
-      const [association, stages, settings] = await Promise.all([
-        associationService.getAssociation().catch(() => null),
-        stageService.listStages().catch(() => []),
-        settingsService.getSettings().catch(() => null),
-      ]);
-
-      if (association) {
-        setOrgType(association.orgType);
-        setOrganization({
-          id: association.id,
-          name: association.name,
-          county: association.county ?? "",
-          subCounty: association.subCounty ?? undefined,
-          phone: association.phone ?? "",
-          officeLocation: association.officeLocation ?? undefined,
-          type: association.orgType,
-          createdAt: association.createdAt,
-        });
-      } else {
-        setOrganization({
-          id: session.association.id,
-          name: session.association.name,
-          county: "",
-          phone: "",
-          type: "new",
-          createdAt: new Date().toISOString(),
-        });
-      }
-
-      const localStages: Stage[] = stages.map((stage) => ({
-        id: stage.id,
-        name: stage.name,
-        centerId: stage.associationId,
-        riderCount: 0,
-        createdAt: stage.createdAt,
-        updatedAt: stage.updatedAt,
-      }));
-      setStages(localStages);
-      setCurrentStage(localStages[0] ?? null);
-
-      if (settings) {
-        setRules(settings.rules);
-        setBackupPrefs(settings.backupPrefs);
-      }
-
-      setAdmin({
-        id: session.user.id,
-        fullName: session.user.displayName,
-        username: session.user.username,
-        role: t("common.systemAdministrator"),
-        createdAt: new Date().toISOString(),
+      await hydrateSession(session);
+      navigate(session.mustChangePassword ? "/change-password" : "/dashboard", {
+        replace: true,
       });
-
-      navigate("/dashboard", { replace: true });
     } catch (cause) {
       const appError = normalizeAppError(cause);
-      setError(t(`errors.${appError.code}`, { defaultValue: appError.message }));
+      setError(
+        t(`errors.${appError.code}`, { defaultValue: appError.message }),
+      );
     } finally {
       setSaving(false);
     }

@@ -63,6 +63,11 @@ export const authService = {
   login: (username: string, password: string) =>
     ipc<Session>("login", { request: { username, password } }),
 
+  changePassword: (currentPassword: string, newPassword: string) =>
+    ipc<Session>("change_password", {
+      request: { currentPassword, newPassword },
+    }),
+
   logout: () => ipc<void>("logout"),
 
   getCurrentUser: () => ipc<Session | null>("get_current_user"),
