@@ -1,6 +1,6 @@
 import * as React from "react"
 
-import { cn } from "@/lib/utils"
+import { cn } from "@/shared/lib/utils"
 
 function Card({
   className,
@@ -25,7 +25,7 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-header"
       className={cn(
-        "group/card-header @container/card-header -mx-4 -mt-4 grid auto-rows-min items-start gap-1 rounded-t-xl border-b bg-muted/50 px-4 py-4 group-data-[size=sm]/card:-mx-3 group-data-[size=sm]/card:-mt-3 group-data-[size=sm]/card:px-3 group-data-[size=sm]/card:py-3 has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto]",
+        "group/card-header @container/card-header -mt-4 grid auto-rows-min items-start gap-1 rounded-t-xl border-b bg-muted/50 px-4 py-4 group-data-[size=sm]/card:-mt-3 group-data-[size=sm]/card:px-3 group-data-[size=sm]/card:py-3 has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto]",
         className
       )}
       {...props}

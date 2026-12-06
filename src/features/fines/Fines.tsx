@@ -1,8 +1,8 @@
+import { Plus, Receipt } from "lucide-react";
 import { useNavigate } from "react-router";
-import { useFineStore } from "@/stores/fineStore";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -11,8 +11,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Plus, Receipt } from "lucide-react";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatCurrency, formatDate } from "@/shared/lib/utils";
+import { useFineStore } from "@/features/fines/store/fineStore";
 
 export default function Fines() {
   const navigate = useNavigate();
@@ -33,7 +33,7 @@ export default function Fines() {
         </Button>
       </div>
 
-      <Card>
+      <Card className="py-0">
         <CardContent className="p-0">
           <Table>
             <TableHeader>

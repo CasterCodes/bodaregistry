@@ -1,20 +1,21 @@
-import { useNavigate } from "react-router";
-import { useAppStore } from "@/stores/appStore";
-import { useRiderStore } from "@/stores/riderStore";
-import { useFineStore } from "@/stores/fineStore";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import {
-  Users,
-  MapPin,
+  ArrowRight,
+  Database,
+  FileText,
   HeartHandshake,
+  MapPin,
   Receipt,
   UserPlus,
-  FileText,
-  Database,
-  ArrowRight,
+  Users,
+  Zap,
 } from "lucide-react";
-import { SAMPLE_WELFARE_CASES } from "@/lib/sampleData";
+import { useNavigate } from "react-router";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SAMPLE_WELFARE_CASES } from "@/shared/lib/sampleData";
+import { useAppStore } from "@/shared/state/appStore";
+import { useFineStore } from "@/features/fines/store/fineStore";
+import { useRiderStore } from "@/features/riders/store/riderStore";
 
 function greeting() {
   const hour = new Date().getHours();
@@ -132,17 +133,21 @@ export default function Dashboard() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Quick actions */}
-        <Card className="lg:col-span-2">
-          <CardContent className="p-5">
-            <h2 className="mb-4 text-sm font-semibold text-text-primary">
+        <Card className="h-full lg:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Zap className="h-4 w-4 text-primary" />
               Quick actions
-            </h2>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-5">
             <div className="grid gap-3 sm:grid-cols-2">
               {quickActions.map((action) => {
                 const Icon = action.icon;
                 return (
                   <button
                     key={action.label}
+                    type="button"
                     onClick={() => navigate(action.to)}
                     className="flex items-center gap-3 rounded-[2px] border border-border bg-surface p-4 text-left transition-colors hover:border-primary/40 hover:bg-primary/5"
                   >
@@ -166,15 +171,15 @@ export default function Dashboard() {
         </Card>
 
         {/* Backup status */}
-        <Card>
-          <CardContent className="flex h-full flex-col p-5">
-            <div className="flex items-center gap-2">
+        <Card className="h-full">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
               <Database className="h-4 w-4 text-primary" />
-              <h2 className="text-sm font-semibold text-text-primary">
-                Last local backup
-              </h2>
-            </div>
-            <div className="mt-4 flex-1">
+              Last local backup
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-1 flex-col p-5">
+            <div className="flex-1">
               <p className="text-lg font-medium text-text-primary">
                 Not yet created
               </p>
