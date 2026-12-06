@@ -126,6 +126,24 @@ export interface Rider {
   motorcycleReg?: string;
 }
 
+export interface Motorcycle {
+  id: string;
+  registrationNumber: string;
+  stickerNumber: string;
+  makeModel?: string;
+  stageId: string;
+  stageName?: string;
+  riderId?: string;
+  riderName?: string;
+  riderIsOwner: boolean;
+  ownerName?: string;
+  ownerPhone?: string;
+  ownerNationalId?: string;
+  ownerRelationship?: string;
+  status: "active" | "inactive";
+  registeredAt: string;
+}
+
 export interface Fine {
   id: string;
   riderId: string;

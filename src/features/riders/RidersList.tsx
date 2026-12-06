@@ -1,27 +1,22 @@
-import { useState, useMemo } from "react";
+import {
+  AlertCircle,
+  Download,
+  Edit,
+  MoreVertical,
+  MoveRight,
+  Search,
+  Trash2,
+  UserPlus,
+  Users,
+} from "lucide-react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
-import { useAppStore } from "@/stores/appStore";
-import { useRiderStore } from "@/stores/riderStore";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { AddRiderModal } from "@/features/riders/components/AddRiderModal";
+import { IssueFineModal } from "@/features/fines/components/IssueFineModal";
+import { MoveRiderModal } from "@/features/riders/components/MoveRiderModal";
 import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -31,6 +26,15 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -38,21 +42,17 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  Search,
-  MoreVertical,
-  Edit,
-  Trash2,
-  MoveRight,
-  AlertCircle,
-  UserPlus,
-  Download,
-  Users,
-} from "lucide-react";
-import { formatDate, formatCurrency, getInitials, cn } from "@/lib/utils";
-import { RIDER_STATUS } from "@/lib/constants";
-import { AddRiderModal } from "@/_components/modals/AddRiderModal";
-import { IssueFineModal } from "@/_components/modals/IssueFineModal";
-import { MoveRiderModal } from "@/_components/modals/MoveRiderModal";
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { RIDER_STATUS } from "@/shared/lib/constants";
+import { cn, formatCurrency, formatDate, getInitials } from "@/shared/lib/utils";
+import { useAppStore } from "@/shared/state/appStore";
+import { useRiderStore } from "@/features/riders/store/riderStore";
 
 export default function RidersList() {
   const navigate = useNavigate();
@@ -218,7 +218,7 @@ export default function RidersList() {
       </Card>
 
       {/* Riders Table */}
-      <Card>
+      <Card className="gap-0">
         <CardHeader>
           <CardTitle>Registered Riders</CardTitle>
         </CardHeader>
