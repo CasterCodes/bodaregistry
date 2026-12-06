@@ -45,12 +45,20 @@ Core domain screens are being built phase by phase. Setup, authentication, assoc
 ```text
 .
 ├── src/                       React application
-│   ├── app/                   App shell, providers, router
+│   ├── app/                   App shell, providers, router, bootstrap hooks
 │   ├── components/ui/         Shared UI primitives
-│   ├── features/              Feature screens
+│   ├── features/              Self-contained business features
+│   │   └── <feature>/
+│   │       ├── components/    Feature screens and modals
+│   │       ├── services/      Typed Tauri IPC clients
+│   │       ├── store/         Feature Zustand state
+│   │       └── query/         Feature query helpers (when needed)
+│   ├── shared/                Cross-feature frontend infrastructure
+│   │   ├── state/             Global app/session state
+│   │   ├── services/          Shared IPC and system clients
+│   │   ├── query/             Shared query keys/infrastructure
+│   │   └── lib/               Shared utils, constants, sample data
 │   ├── i18n/                  English and Kiswahili resources
-│   ├── services/              Typed Tauri IPC clients
-│   ├── stores/                Zustand UI/session state
 │   └── types/                 Shared frontend types
 ├── src-tauri/                 Rust backend
 │   ├── migrations/            SQLx migrations
@@ -60,7 +68,6 @@ Core domain screens are being built phase by phase. Setup, authentication, assoc
 │       ├── features/          Domain and infrastructure features
 │       ├── infrastructure/    Data location and database plumbing
 │       └── shared/            Shared Rust helpers
-├── dev_plan/                  Architecture and implementation plans
 └── public/                    Static assets
 ```
 
